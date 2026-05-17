@@ -1,0 +1,1617 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="cyber">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0d0019">
+<title>FARM.OS</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+/* ─── THEMES ─────────────────────────────────────────── */
+:root,[data-theme="cyber"]{
+  --bg:#0d0019;--bg2:#160a30;--bg3:#1e1045;
+  --card:rgba(30,16,69,.65);--card2:rgba(22,10,48,.85);
+  --border:rgba(180,0,255,.18);--border2:rgba(180,0,255,.42);
+  --text:#f0e6ff;--dim:#9d8ec8;--faint:#5a4d80;
+  --p:#c200ff;--pg:rgba(194,0,255,.35);
+  --c:#00e5ff;--cg:rgba(0,229,255,.35);
+  --pink:#ff2ad4;--pinkg:rgba(255,42,212,.35);
+  --g:#00ff99;--gg:rgba(0,255,153,.3);
+  --r:#ff3355;--rg:rgba(255,51,85,.3);--y:#ffd700;
+}
+/* Абсолютная тьма + зелёный неон */
+[data-theme="matrix"]{
+  --bg:#000;--bg2:#030a03;--bg3:#071507;
+  --card:rgba(0,30,0,.8);--card2:rgba(0,20,0,.92);
+  --border:rgba(0,255,70,.15);--border2:rgba(0,255,70,.4);
+  --text:#ccffcc;--dim:#4a8a4a;--faint:#254525;
+  --p:#00ff46;--pg:rgba(0,255,70,.3);
+  --c:#00cc37;--cg:rgba(0,204,55,.3);
+  --pink:#39ff14;--pinkg:rgba(57,255,20,.25);
+  --g:#00ff46;--gg:rgba(0,255,70,.3);
+  --r:#ff4444;--rg:rgba(255,68,68,.3);--y:#aaff00;
+}
+/* CS2 стиль — оранжевый/жёлтый на тёмном */
+[data-theme="cs2"]{
+  --bg:#0f0e0c;--bg2:#1c1a14;--bg3:#2a2618;
+  --card:rgba(42,38,24,.75);--card2:rgba(28,26,20,.9);
+  --border:rgba(255,180,0,.18);--border2:rgba(255,180,0,.45);
+  --text:#fff5e0;--dim:#b09060;--faint:#5a4820;
+  --p:#ffb700;--pg:rgba(255,183,0,.35);
+  --c:#ff8c00;--cg:rgba(255,140,0,.35);
+  --pink:#ff6200;--pinkg:rgba(255,98,0,.35);
+  --g:#a3ff4f;--gg:rgba(163,255,79,.3);
+  --r:#ff3838;--rg:rgba(255,56,56,.3);--y:#ffee00;
+}
+/* Полностью чёрный + синий/голубой неон */
+[data-theme="void"]{
+  --bg:#000;--bg2:#00040f;--bg3:#000820;
+  --card:rgba(0,8,32,.85);--card2:rgba(0,4,15,.95);
+  --border:rgba(0,140,255,.18);--border2:rgba(0,140,255,.45);
+  --text:#ddf0ff;--dim:#4a7aaa;--faint:#1a3355;
+  --p:#0088ff;--pg:rgba(0,136,255,.35);
+  --c:#00ccff;--cg:rgba(0,204,255,.35);
+  --pink:#004fff;--pinkg:rgba(0,79,255,.35);
+  --g:#00ffcc;--gg:rgba(0,255,204,.3);
+  --r:#ff4455;--rg:rgba(255,68,85,.3);--y:#ffcc00;
+}
+/* Розовый / сакура */
+[data-theme="sakura"]{
+  --bg:#0f0008;--bg2:#1f0018;--bg3:#2d0025;
+  --card:rgba(45,0,37,.65);--card2:rgba(31,0,24,.85);
+  --border:rgba(255,80,180,.18);--border2:rgba(255,80,180,.42);
+  --text:#ffe4f5;--dim:#c060a0;--faint:#6a2055;
+  --p:#ff50c8;--pg:rgba(255,80,200,.35);
+  --c:#ff90d0;--cg:rgba(255,144,208,.35);
+  --pink:#ff1493;--pinkg:rgba(255,20,147,.35);
+  --g:#a0ff80;--gg:rgba(160,255,128,.3);
+  --r:#ff3060;--rg:rgba(255,48,96,.3);--y:#ffcc44;
+}
+/* Светлая */
+[data-theme="light"]{
+  --bg:#f4f2ff;--bg2:#ece8ff;--bg3:#dfd9ff;
+  --card:rgba(255,255,255,.78);--card2:rgba(245,243,255,.92);
+  --border:rgba(100,80,200,.18);--border2:rgba(100,80,200,.42);
+  --text:#1a1040;--dim:#5a4d90;--faint:#9a8dc0;
+  --p:#7c3aed;--pg:rgba(124,58,237,.2);
+  --c:#0284c7;--cg:rgba(2,132,199,.2);
+  --pink:#db2777;--pinkg:rgba(219,39,119,.2);
+  --g:#059669;--gg:rgba(5,150,105,.2);
+  --r:#dc2626;--rg:rgba(220,38,38,.2);--y:#d97706;
+}
+
+/* ─── BASE ─────────────────────────────────────────────── */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;min-height:100vh;font-size:15px;overflow-x:hidden}
+
+body{
+  background:
+    radial-gradient(ellipse at 15% 0%,var(--pg) 0%,transparent 45%),
+    radial-gradient(ellipse at 85% 0%,var(--cg) 0%,transparent 40%),
+    radial-gradient(ellipse at 50% 80%,var(--pinkg) 0%,transparent 50%),
+    var(--bg);
+  padding-bottom:90px;
+}
+
+[data-theme="light"] body{background:radial-gradient(ellipse at 15% 0%,var(--pg) 0%,transparent 45%),radial-gradient(ellipse at 85% 0%,var(--cg) 0%,transparent 40%),var(--bg)}
+
+/* grid overlay */
+body::after{content:'';position:fixed;inset:0;z-index:-1;
+  background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);
+  background-size:60px 60px;opacity:.4;pointer-events:none}
+
+/* ─── SVG ICONS ─────────────────────────────────────────── */
+.ic{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.ic svg{width:100%;height:100%;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+/* ─── HEADER ─────────────────────────────────────────────── */
+.header{
+  position:sticky;top:0;z-index:200;
+  background:rgba(13,0,25,.88);
+  backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border-bottom:1px solid var(--border2);
+  padding:12px 16px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+[data-theme="light"] .header{background:rgba(240,244,255,.9)}
+
+.logo{display:flex;align-items:center;gap:10px}
+.logo-mark{width:32px;height:32px;flex-shrink:0}
+.logo-text{font-size:17px;font-weight:900;letter-spacing:.08em;
+  background:linear-gradient(90deg,var(--p),var(--c));
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.logo-sub{font-size:10px;color:var(--dim);font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+
+.hdr-right{display:flex;align-items:center;gap:8px}
+
+.hdr-btn{
+  width:36px;height:36px;border-radius:10px;
+  border:1px solid var(--border2);background:var(--card);
+  color:var(--text);display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:all .2s;flex-shrink:0;
+}
+.hdr-btn:active{transform:scale(.92)}
+.hdr-btn.active{border-color:var(--c);color:var(--c);box-shadow:0 0 12px var(--cg)}
+
+/* ─── TIMER BANNER ─────────────────────────────────────────── */
+.timer-banner{
+  background:linear-gradient(90deg,var(--bg2),var(--bg3));
+  border-bottom:1px solid var(--border);
+  padding:8px 16px;
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:12px;
+  position:sticky;top:61px;z-index:190;
+  backdrop-filter:blur(10px);
+}
+.timer-banner-label{display:flex;align-items:center;gap:6px;color:var(--dim);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.timer-banner-time{font-family:ui-monospace,monospace;font-weight:800;color:var(--c);letter-spacing:.05em}
+
+/* ─── SETTINGS PANEL ─────────────────────────────────────────── */
+.settings-panel{
+  position:fixed;top:61px;right:0;z-index:300;
+  width:280px;
+  background:var(--card2);
+  border:1px solid var(--border2);
+  border-radius:0 0 0 16px;
+  padding:16px;
+  transform:translateX(100%);
+  transition:transform .3s ease;
+  backdrop-filter:blur(24px);
+}
+.settings-panel.open{transform:translateX(0)}
+
+.sp-title{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--dim);margin-bottom:12px;display:flex;align-items:center;gap:6px}
+
+.sp-section{margin-bottom:16px}
+.sp-section:last-child{margin-bottom:0}
+
+.sp-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);margin-bottom:8px}
+
+.theme-btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.theme-btn{
+  padding:10px 6px;border-radius:10px;border:2px solid transparent;
+  cursor:pointer;font-family:inherit;font-size:10px;font-weight:800;
+  text-transform:uppercase;letter-spacing:.05em;text-align:center;
+  transition:all .2s;
+}
+.theme-btn.cyber{background:linear-gradient(135deg,#1e1045,#0d0019);color:#c200ff;border-color:#c200ff40}
+.theme-btn.dark{background:#000;color:#00e5ff;border-color:#00e5ff40}
+.theme-btn.light{background:#e4eaff;color:#7c3aed;border-color:#7c3aed40}
+.theme-btn.active{border-color:currentColor;box-shadow:0 0 12px currentColor}
+
+.fx-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.fx-name{font-size:12px;font-weight:600;color:var(--dim)}
+.fx-val{font-family:ui-monospace,monospace;font-size:13px;font-weight:800;color:var(--c)}
+.fx-input{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:5px 10px;color:var(--text);font-family:ui-monospace,monospace;font-size:14px;font-weight:700;width:100px;text-align:right}
+.fx-input:focus{outline:none;border-color:var(--c)}
+
+/* ─── BOTTOM TABS ─────────────────────────────────────────── */
+.tabs{
+  position:fixed;bottom:0;left:0;right:0;z-index:200;
+  background:rgba(13,0,25,.95);
+  backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border-top:1px solid var(--border2);
+  display:flex;padding:6px 2px calc(6px + env(safe-area-inset-bottom)) 2px;
+  overflow-x:auto;scrollbar-width:none;
+}
+[data-theme="light"] .tabs{background:rgba(240,244,255,.95)}
+.tabs::-webkit-scrollbar{display:none}
+
+.tab{
+  flex:1 0 auto;min-width:54px;background:none;border:none;
+  color:var(--faint);padding:8px 4px 6px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  font-family:inherit;font-size:9px;font-weight:700;
+  border-radius:10px;transition:all .2s;text-transform:uppercase;letter-spacing:.04em;
+}
+.tab.active{color:var(--c)}
+.tab.active .tab-ic{filter:drop-shadow(0 0 5px var(--c))}
+.tab-ic{width:20px;height:20px}
+
+/* ─── PAGES ─────────────────────────────────────────────── */
+.page{display:none;padding:14px 14px;animation:fadeUp .3s ease}
+.page.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+.pg-title{font-size:24px;font-weight:900;letter-spacing:-.02em;margin-bottom:3px;
+  background:linear-gradient(90deg,var(--text),var(--c));
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+[data-theme="light"] .pg-title{background:linear-gradient(90deg,var(--text),var(--p));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.pg-sub{color:var(--dim);font-size:12px;margin-bottom:16px;display:flex;align-items:center;gap:5px}
+.pg-sub::before{content:'';width:3px;height:3px;background:var(--pink);border-radius:50%;box-shadow:0 0 6px var(--pink);flex-shrink:0}
+
+/* ─── CARDS ─────────────────────────────────────────────── */
+.card{
+  background:var(--card);border:1px solid var(--border);border-radius:16px;
+  padding:14px;margin-bottom:12px;
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  position:relative;overflow:hidden;
+}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--border2),transparent)}
+
+.card-title{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--c);margin-bottom:12px;display:flex;align-items:center;gap:7px}
+
+/* ─── HERO ─────────────────────────────────────────────── */
+.hero{
+  background:linear-gradient(135deg,var(--bg3),var(--bg2));
+  border:1px solid var(--border2);border-radius:18px;
+  padding:20px;margin-bottom:12px;position:relative;overflow:hidden;
+}
+.hero::before{content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at 90% 10%,var(--pg),transparent 55%),
+             radial-gradient(circle at 10% 90%,var(--cg),transparent 55%);opacity:.5}
+.hero-inner{position:relative;z-index:1}
+.hero-label{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px;font-weight:700;display:flex;align-items:center;gap:6px}
+.hero-val{font-size:36px;font-weight:900;letter-spacing:-.03em;color:var(--c);text-shadow:0 0 24px var(--cg);font-variant-numeric:tabular-nums}
+.hero-sub{font-size:12px;color:var(--dim);margin-top:5px}
+.hero-bar{margin-top:14px;height:7px;background:var(--bg3);border-radius:4px;overflow:hidden}
+.hero-fill{height:100%;background:linear-gradient(90deg,var(--p),var(--c));border-radius:4px;transition:width .7s ease;box-shadow:0 0 14px var(--pg)}
+
+/* ─── STAT GRID ─────────────────────────────────────────── */
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px}
+.sc{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:13px;position:relative;overflow:hidden;backdrop-filter:blur(10px)}
+.sc::after{content:'';position:absolute;top:0;left:0;width:28px;height:28px;border-radius:0 0 28px 0;opacity:.2}
+.sc.p::after{background:var(--p)}.sc.c::after{background:var(--c)}.sc.g::after{background:var(--g)}.sc.r::after{background:var(--r)}.sc.pk::after{background:var(--pink)}
+.slabel{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.07em;margin-bottom:5px;font-weight:700}
+.sval{font-family:ui-monospace,monospace;font-size:19px;font-weight:800;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.sval.p{color:var(--p);text-shadow:0 0 12px var(--pg)}.sval.c{color:var(--c);text-shadow:0 0 12px var(--cg)}.sval.g{color:var(--g);text-shadow:0 0 12px var(--gg)}.sval.r{color:var(--r);text-shadow:0 0 12px var(--rg)}.sval.pk{color:var(--pink);text-shadow:0 0 12px var(--pinkg)}
+.ssub{font-size:10px;color:var(--faint);margin-top:3px}
+
+/* ─── FORM ─────────────────────────────────────────────── */
+.field{margin-bottom:12px}
+.field:last-child{margin-bottom:0}
+.flabel{font-size:11px;color:var(--dim);font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px;display:block}
+.finput{width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:11px;padding:11px 13px;color:var(--text);font-family:ui-monospace,monospace;font-size:16px;font-weight:700;transition:all .2s}
+.finput:focus{outline:none;border-color:var(--c);background:var(--bg3);box-shadow:0 0 16px var(--cg)}
+select.finput{appearance:none;-webkit-appearance:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path fill='%2300e5ff' d='M6 8L0 0h12z'/></svg>");
+  background-repeat:no-repeat;background-position:right 13px center;padding-right:34px}
+.fhint{font-size:10px;color:var(--faint);margin-top:3px}
+
+/* ─── BUTTONS ─────────────────────────────────────────────── */
+.btn{width:100%;border:none;border-radius:11px;padding:12px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;transition:all .2s;text-transform:uppercase;letter-spacing:.05em;display:flex;align-items:center;justify-content:center;gap:7px}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:linear-gradient(135deg,var(--pink),var(--p));color:#fff;box-shadow:0 4px 18px var(--pinkg)}
+.btn.secondary{background:var(--card);color:var(--text);border:1px solid var(--border2)}
+.btn.accent{background:linear-gradient(135deg,var(--c),var(--p));color:#000;box-shadow:0 4px 18px var(--cg)}
+.btn.danger{background:linear-gradient(135deg,var(--r),#900);color:#fff;box-shadow:0 4px 18px var(--rg)}
+.btn.sm{padding:9px;font-size:11px}
+.brow{display:flex;gap:8px;margin-top:10px}.brow .btn{flex:1}
+
+/* ─── TABLE ─────────────────────────────────────────────── */
+.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -14px;padding:0 14px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:8px 9px;text-align:right;border-bottom:1px solid var(--border);white-space:nowrap}
+th{font-size:10px;color:var(--c);text-transform:uppercase;letter-spacing:.07em;font-weight:800;background:rgba(0,229,255,.04);position:sticky;top:0}
+th:first-child,td:first-child{text-align:left;font-weight:700}
+td{font-family:ui-monospace,monospace;font-variant-numeric:tabular-nums}
+td.g{color:var(--g)}td.r{color:var(--r)}td.c{color:var(--c)}td.p{color:var(--p)}td.pk{color:var(--pink)}
+
+/* ─── CHART ─────────────────────────────────────────────── */
+.ch-wrap{position:relative;height:200px;margin-top:8px}
+
+/* ─── MARKET ITEM ─────────────────────────────────────────── */
+.mitem{display:flex;gap:11px;background:var(--card);border:1px solid var(--border);border-radius:13px;padding:11px;margin-bottom:9px;text-decoration:none;color:var(--text);transition:all .2s;-webkit-tap-highlight-color:transparent}
+.mitem:active{border-color:var(--c);box-shadow:0 0 18px var(--cg)}
+.mimg{width:74px;height:74px;border-radius:9px;background:var(--bg2);flex-shrink:0;background-size:contain;background-position:center;background-repeat:no-repeat;border:1px solid var(--border)}
+.minfo{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between}
+.mname{font-size:13px;font-weight:700;line-height:1.3;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.mprow{display:flex;justify-content:space-between;align-items:flex-end;gap:6px;margin-top:4px}
+.mprice{font-family:ui-monospace,monospace;font-size:15px;font-weight:800;color:var(--c);text-shadow:0 0 10px var(--cg)}
+.mqty-wrap{text-align:right;font-size:10px;color:var(--faint)}
+.mqty{display:block;font-family:ui-monospace,monospace;font-size:13px;font-weight:800;color:var(--pink)}
+
+/* ─── ACCOUNT CARD ─────────────────────────────────────────── */
+.acard{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:11px;margin-bottom:9px;position:relative}
+.acard::before{content:'';position:absolute;left:0;top:10px;bottom:10px;width:3px;background:linear-gradient(180deg,var(--c),var(--pink));border-radius:0 3px 3px 0}
+.ahead{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;padding-left:9px}
+.alogin{font-family:ui-monospace,monospace;font-weight:800;font-size:14px}
+.astatus{padding:3px 9px;border-radius:20px;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.07em}
+.sa{background:var(--gg);color:var(--g);border:1px solid var(--g)}
+.sb,.sv{background:var(--rg);color:var(--r);border:1px solid var(--r)}
+.sr{background:rgba(255,215,0,.12);color:var(--y);border:1px solid var(--y)}
+.ainfo{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding-left:9px}
+.ai{background:var(--bg2);padding:5px 9px;border-radius:7px;border:1px solid var(--border)}
+.ailabel{font-size:9px;color:var(--faint);text-transform:uppercase;font-weight:700;letter-spacing:.05em}
+.aival{font-family:ui-monospace,monospace;font-size:11px;margin-top:2px;word-break:break-all;font-weight:600}
+.masked{letter-spacing:.18em}
+.aacts{display:flex;gap:5px;margin-top:9px;padding-left:9px}
+.aact{flex:1;background:var(--bg2);border:1px solid var(--border);color:var(--dim);padding:6px;border-radius:7px;font-size:10px;font-weight:700;cursor:pointer;font-family:inherit;text-transform:uppercase;letter-spacing:.05em;display:flex;align-items:center;justify-content:center;gap:4px;transition:all .2s}
+.aact:active{border-color:var(--c);color:var(--c)}
+
+/* ─── WEEK ENTRY ─────────────────────────────────────────── */
+.wentry{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:11px;margin-bottom:7px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.winfo{flex:1;min-width:0}
+.wtitle{display:flex;align-items:center;gap:7px;font-weight:800;font-size:13px;margin-bottom:3px}
+.wnum{background:var(--bg3);border:1px solid var(--c);padding:2px 7px;border-radius:5px;color:var(--c);font-family:ui-monospace,monospace;font-size:10px;font-weight:800}
+.wmeta{font-size:11px;color:var(--faint);font-family:ui-monospace,monospace}
+.wamt{font-family:ui-monospace,monospace;font-weight:800;font-size:15px;color:var(--g);text-shadow:0 0 8px var(--gg);white-space:nowrap}
+.wdel{background:none;border:none;color:var(--faint);cursor:pointer;padding:3px;border-radius:5px;display:flex;align-items:center;justify-content:center;transition:color .2s}
+.wdel:active{color:var(--r)}
+
+/* ─── RATE ROWS ─────────────────────────────────────────── */
+.rrow{display:flex;align-items:center;justify-content:space-between;background:var(--bg2);border:1px solid var(--border);padding:11px 13px;border-radius:11px;margin-bottom:7px}
+.rlabel{font-size:12px;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.05em}
+.rval{font-family:ui-monospace,monospace;font-weight:800;font-size:15px;color:var(--c)}
+
+/* ─── MODAL ─────────────────────────────────────────────── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:400;display:none;align-items:flex-end;backdrop-filter:blur(6px)}
+.overlay.open{display:flex}
+.modal{background:var(--bg2);width:100%;border-radius:22px 22px 0 0;padding:18px 14px calc(18px + env(safe-area-inset-bottom));max-height:90vh;overflow-y:auto;animation:slideUp .3s ease;border-top:1px solid var(--border2)}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-hdr{font-size:16px;font-weight:900;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;color:var(--c);text-transform:uppercase;letter-spacing:.06em}
+.modal-close{background:var(--card);border:1px solid var(--border2);color:var(--text);width:30px;height:30px;border-radius:7px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+
+/* ─── CHIPS ─────────────────────────────────────────────── */
+.chips{display:flex;gap:5px;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -14px 11px -14px;padding:0 14px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{background:var(--card);border:1px solid var(--border);color:var(--dim);padding:6px 12px;border-radius:18px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:inherit;text-transform:uppercase;letter-spacing:.04em;transition:all .2s}
+.chip.active{background:linear-gradient(135deg,var(--c),var(--p));color:#000;border-color:var(--c);box-shadow:0 0 12px var(--cg)}
+[data-theme="light"] .chip.active{color:#fff}
+
+/* ─── TOAST ─────────────────────────────────────────────── */
+.toast{position:fixed;top:68px;left:50%;transform:translateX(-50%) translateY(-80px);background:var(--card2);border:1px solid var(--g);color:var(--g);padding:9px 16px;border-radius:10px;font-size:12px;font-weight:800;z-index:500;transition:transform .3s;text-transform:uppercase;letter-spacing:.05em;display:flex;align-items:center;gap:6px}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+/* ─── MISC ─────────────────────────────────────────────── */
+.empty{text-align:center;padding:36px 16px;color:var(--faint)}
+.spinner{display:inline-block;width:22px;height:22px;border:2px solid var(--border2);border-top-color:var(--c);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading{text-align:center;padding:28px}
+input[type="range"]{-webkit-appearance:none;width:100%;height:5px;background:var(--bg3);border-radius:3px;outline:none}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;background:var(--c);border-radius:50%;cursor:pointer;box-shadow:0 0 10px var(--cg)}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ SVG SPRITE ═══════════════ -->
+<svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true"><defs>
+<symbol id="ico-home" viewBox="0 0 24 24"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H5a1 1 0 01-1-1V9.5z"/><path d="M9 21V12h6v9"/></symbol>
+<symbol id="ico-sliders" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="8" cy="6" r="2" fill="currentColor" stroke="none"/><circle cx="16" cy="12" r="2" fill="currentColor" stroke="none"/><circle cx="10" cy="18" r="2" fill="currentColor" stroke="none"/></symbol>
+<symbol id="ico-book" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></symbol>
+<symbol id="ico-trend" viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></symbol>
+<symbol id="ico-tag" viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7" stroke-width="3"/></symbol>
+<symbol id="ico-users" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></symbol>
+<symbol id="ico-more" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></symbol>
+<symbol id="ico-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></symbol>
+<symbol id="ico-plus" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></symbol>
+<symbol id="ico-trash" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></symbol>
+<symbol id="ico-edit" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></symbol>
+<symbol id="ico-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></symbol>
+<symbol id="ico-eye" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="ico-eye-off" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></symbol>
+<symbol id="ico-down" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+<symbol id="ico-up" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></symbol>
+<symbol id="ico-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+<symbol id="ico-alert" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17" stroke-width="3"/></symbol>
+<symbol id="ico-refresh" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></symbol>
+<symbol id="ico-bell" viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></symbol>
+<symbol id="ico-x" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+<symbol id="ico-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+<symbol id="ico-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+<symbol id="ico-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+<symbol id="ico-wallet" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></symbol>
+<symbol id="ico-zap" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></symbol>
+<symbol id="ico-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></symbol>
+<symbol id="ico-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v12M16 9h-4a2 2 0 100 4h2a2 2 0 110 4H8"/></symbol>
+<symbol id="ico-external" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></symbol>
+<symbol id="ico-scale" viewBox="0 0 24 24"><line x1="12" y1="2" x2="12" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></symbol>
+<symbol id="ico-chart" viewBox="0 0 24 24"><rect x="18" y="3" width="4" height="18"/><rect x="10" y="8" width="4" height="13"/><rect x="2" y="13" width="4" height="8"/></symbol>
+</defs></svg>
+
+<!-- ═══════════════ HEADER ═══════════════ -->
+<header class="header">
+  <div class="logo">
+    <svg class="logo-mark" viewBox="0 0 32 32" fill="none">
+      <defs>
+        <linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="var(--p)"/>
+          <stop offset="100%" stop-color="var(--c)"/>
+        </linearGradient>
+      </defs>
+      <rect width="32" height="32" rx="8" fill="url(#lg1)" opacity=".15"/>
+      <rect width="32" height="32" rx="8" stroke="url(#lg1)" stroke-width="1.5" fill="none"/>
+      <path d="M7 10h18M7 16h11M7 22h14" stroke="url(#lg1)" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="22" cy="22" r="3" fill="var(--g)" opacity=".9">
+        <animate attributeName="opacity" values="0.9;0.3;0.9" dur="2s" repeatCount="indefinite"/>
+      </circle>
+    </svg>
+    <div>
+      <div class="logo-text">FARM.OS</div>
+      <div class="logo-sub">CS2 Manager</div>
+    </div>
+  </div>
+  <div class="hdr-right">
+    <button class="hdr-btn" id="settingsBtn" onclick="toggleSettings()" title="Настройки">
+      <span class="ic" style="width:18px;height:18px"><svg viewBox="0 0 24 24"><use href="#ico-settings"/></svg></span>
+    </button>
+  </div>
+</header>
+
+<!-- ═══════════════ TIMER BANNER ═══════════════ -->
+<div class="timer-banner">
+  <div class="timer-banner-label">
+    <span class="ic" style="width:13px;height:13px"><svg viewBox="0 0 24 24"><use href="#ico-bell"/></svg></span>
+    Сброс дропов
+  </div>
+  <div class="timer-banner-time" id="timerBanner">—</div>
+</div>
+
+<!-- ═══════════════ SETTINGS PANEL ═══════════════ -->
+<div class="settings-panel" id="settingsPanel">
+  <div class="sp-title">
+    <span class="ic" style="width:14px;height:14px"><svg viewBox="0 0 24 24"><use href="#ico-settings"/></svg></span>
+    Настройки
+  </div>
+
+  <div class="sp-section">
+    <div class="sp-label">Тема</div>
+    <div class="theme-btns" style="grid-template-columns:1fr 1fr">
+      <button class="theme-btn cyber active" data-t="cyber" onclick="setTheme('cyber')">🟣 Cyber</button>
+      <button class="theme-btn" data-t="matrix" onclick="setTheme('matrix')" style="background:#000;color:#00ff46;border-color:#00ff4640">🟢 Matrix</button>
+      <button class="theme-btn" data-t="cs2" onclick="setTheme('cs2')" style="background:#1c1a14;color:#ffb700;border-color:#ffb70040">🟡 CS2</button>
+      <button class="theme-btn" data-t="void" onclick="setTheme('void')" style="background:#00040f;color:#00ccff;border-color:#00ccff40">🔵 Void</button>
+      <button class="theme-btn" data-t="sakura" onclick="setTheme('sakura')" style="background:#1f0018;color:#ff50c8;border-color:#ff50c840">🌸 Sakura</button>
+      <button class="theme-btn" data-t="light" onclick="setTheme('light')" style="background:#ece8ff;color:#7c3aed;border-color:#7c3aed40">☀️ Light</button>
+    </div>
+  </div>
+
+  <div class="sp-section">
+    <div class="sp-label">Отображение сумм</div>
+    <div style="display:flex;gap:6px">
+      <button id="curRub" onclick="setCurrency('rub')" style="flex:1;padding:9px;border-radius:9px;border:1px solid var(--border2);background:var(--c);color:#000;font-weight:800;font-size:12px;cursor:pointer;font-family:inherit">₽ Рубли</button>
+      <button id="curUsd" onclick="setCurrency('usd')" style="flex:1;padding:9px;border-radius:9px;border:1px solid var(--border2);background:var(--card);color:var(--dim);font-weight:800;font-size:12px;cursor:pointer;font-family:inherit">$ Доллары</button>
+    </div>
+  </div>
+
+  <div class="sp-section">
+    <div class="sp-label">Курс $ → ₽</div>
+    <div class="fx-row">
+      <span class="fx-name">Авто</span>
+      <span class="fx-val" id="fxAutoVal">…</span>
+    </div>
+    <div class="fx-row">
+      <span class="fx-name">Свой курс:</span>
+      <input class="fx-input finput" type="number" id="fxManual" placeholder="92" inputmode="decimal">
+    </div>
+    <div style="font-size:10px;color:var(--faint);margin-top:4px">Свой приоритетнее авто</div>
+  </div>
+</div>
+
+<!-- ═══════════════ PAGES ═══════════════ -->
+
+<!-- ДАШБОРД -->
+<div class="page active" id="page-dash">
+  <h2 class="pg-title">Дашборд</h2>
+  <p class="pg-sub">Сводка по ферме</p>
+
+  <div class="hero">
+    <div class="hero-inner">
+      <div class="hero-label">
+        <span class="ic" style="width:12px;height:12px"><svg viewBox="0 0 24 24"><use href="#ico-target"/></svg></span>
+        Прогресс цели в месяц
+      </div>
+      <div class="hero-val" id="d-prog">—</div>
+      <div class="hero-sub" id="d-prog-sub">— / —</div>
+      <div class="hero-bar"><div class="hero-fill" id="d-prog-fill" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <div class="sgrid">
+    <div class="sc p"><div class="slabel">Вложения</div><div class="sval p" id="d-inv">—</div><div class="ssub">всего</div></div>
+    <div class="sc g"><div class="slabel">Прибыль/нед</div><div class="sval g" id="d-week">—</div><div class="ssub" id="d-month">—/мес</div></div>
+    <div class="sc pk"><div class="slabel">Окупаемость</div><div class="sval pk" id="d-payback">—</div><div class="ssub">недель</div></div>
+    <div class="sc c"><div class="slabel">ROI год</div><div class="sval c" id="d-roi">—</div><div class="ssub" id="d-yearly">—</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <span class="ic" style="width:13px;height:13px"><svg viewBox="0 0 24 24"><use href="#ico-trend"/></svg></span>
+      Вложения vs Заработок
+    </div>
+    <div class="ch-wrap"><canvas id="chartMain"></canvas></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <span class="ic" style="width:13px;height:13px"><svg viewBox="0 0 24 24"><use href="#ico-coin"/></svg></span>
+      Курс валют
+    </div>
+    <div id="fxRates"><div class="loading"><div class="spinner"></div></div></div>
+  </div>
+</div>
+
+<!-- ПАРАМЕТРЫ -->
+<div class="page" id="page-params">
+  <h2 class="pg-title">Параметры</h2>
+  <p class="pg-sub">Настройки фермы</p>
+
+  <div class="card">
+    <div class="card-title"><span class="ic" style="width:13px;height:13px"><svg viewBox="0 0 24 24"><use href="#ico-users"/></svg></span> Аккаунты</div>
+    <div class="field"><label class="flabel">Кол-во аккаунтов</label><input type="number" class="finput" id="p-accs" inputmode="numeric"></div>
+    <div class="field"><label class="flabel">Цена 1 аккаунта (₽)</label><input type="number" class="finput" id="p-price" inputmode="numeric"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="ic" style="width:13px;height:13px"><svg viewBox="0 0 24 24"><use href="#ico-coin"/></svg></span> Доходы и расходы</div>
+    <div class="field"><label class="flabel">Ср. дроп/нед на 1 акк (₽)</label><input type="number" class="finput" id="p-drop" inputmode="decimal" step="0.01"></div>
+    <div class="field"><label class="flabel">Подписка ₽/мес (общая)</label><input type="number" class="finput" id="p-sub" inputmode="numeric"><div class="fhint">вся сумма в месяц, не на 1 аккаунт</div></div>
+    <div class="field"><label class="flabel">Иные траты ₽/мес</label><input type="number" class="finput" id="p-other" inputmode="numeric"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="ic" style="width:13px;height:13px"><svg viewBox="0 0 24 24"><use href="#ico-shield"/></svg></span> Комиссии</div>
+    <div class="field"><label class="flabel">Steam (%)</label><input type="number" class="finput" id="p-steam" inputmode="decimal" step="0.1"></div>
+    <div class="field"><label class="flabel">Вывод ключами (%)</label><input type="number" class="finput" id="p-keys" inputmode="decimal" step="0.1"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="ic" style="width:13px;height:13px"><svg viewBox="0 0 24 24"><use href="#ico-target"/></svg></span> Цель</div>
+    <div class="field"><label class="flabel">Чистыми в месяц (₽)</label><input type="number" class="finput" id="p-goal" inputmode="numeric"></div>
+  </div>
+</div>
+
+<!-- УЧЁТ -->
+<div class="page" id="page-journal">
+  <h2 class="pg-title">Свой учёт</h2>
+  <p class="pg-sub">Фактические результаты по неделям</p>
+
+  <div class="card">
+    <div class="card-title"><span class="ic" style="width:13px;height:13px"><svg viewBox="0 0 24 24"><use href="#ico-plus"/></svg></span> Новая неделя</div>
+    <div class="field"><label class="flabel">Аккаунтов отфармлено</label><input type="number" class="finput" id="j-accs" inputmode="numeric" placeholder="100"></div>
+    <div class="field"><label class="flabel">Ср. дроп за неделю ($)</label><input type="number" class="finput" id="j-drop" inputmode="decimal" step="0.01" placeholder="2.00"></div>
+    <div class="field"><label class="flabel">Заметка (опционально)</label><input type="text" class="finput" id="j-note" placeholder="Хорошая неделя"></div>
+    <button class="btn accent" onclick="addJournalEntry()">
+      <span class="ic" style="width:14px;height:14px"><svg viewBox="0 0 24 24"><use href="#ico-plus"/></svg></span>
+      Добавить
+    </button>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="ic" style="width:13px;height:13px"><svg viewBox="0 0 24 24"><use href="#ico-book"/></svg></span> История</div>
+    <div id="journalList"></div>
+  </div>
+
+  <!-- Итоговая плашка -->
+  <div class="hero" style="margin-top:4px">
+    <div class="hero-inner">
+      <div class="hero-label"><span class="ic" style="width:12px;height:12px"><svg viewBox="0 0 24 24"><use href="#ico-db"/></svg></span> Итого за всё время</div>
+      <div class="hero-val" id="j-total">$0</div>
+      <div class="hero-sub" id="j-sub">Вложено $— · До окупа $—</div>
+      <div class="hero-bar"><div class="hero-fill" id="j-fill" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <!-- Статистика -->
+  <div class="card" style="margin-top:12px">
+    <div class="card-title"><span class="ic" style="width:13px;height:13px"><svg viewBox="0 0 24 24"><use href="#ico-chart"/></svg></span> Статистика периода</div>
+    <div class="sgrid" style="margin-bottom:0">
+      <div class="sc c"><div class="slabel">Недель</div><div class="sval c" id="j-weeks">0</div></div>
+      <div class="sc g"><div class="slabel">Лучшая нед</div><div class="sval g" id="j-best">$0</div></div>
+      <div class="sc p"><div class="slabel">Средняя нед</div><div class="sval p" id="j-avg">$0</div></div>
+      <div class="sc pk"><div class="slabel">Окупаемость</div><div class="sval pk" id="j-okup">—%</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ДОХОДНОСТЬ -->
+<div class="page" id="page-rates">
+  <h2 class="pg-title">Доходность</h2>
+  <p class="pg-sub">Сколько зарабатываешь в каждый момент</p>
+
+  <div class="card">
+    <div class="card-title"><span class="ic" style="width:13px;height:13px"><svg viewBox="0 0 24 24"><use href="#ico-clock"/></svg></span> Чистая прибыль (без реинвеста)</div>
+    <div class="rrow"><div class="rlabel">Год</div><div class="rval" id="r-y">—</div></div>
+    <div class="rrow"><div class="rlabel">Месяц</div><div class="rval" id="r-mo">—</div></div>
+    <div class="rrow"><div class="rlabel">Неделя</div><div class="rval" id="r-w">—</div></div>
+    <div class="rrow"><div class="rlabel">День</div><div class="rval" id="r-d">—</div></div>
+    <div class="rrow"><div class="rlabel">Час</div><div class="rval" id="r-h">—</div></div>
+    <div class="rrow"><div class="rlabel">Минута</div><div class="rval" id="r-m">—</div></div>
+    <div class="rrow" style="border:1px solid var(--c)">
+      <div class="rlabel" style="color:var(--c)"><span class="ic" style="width:12px;height:12px"><svg viewBox="0 0 24 24"><use href="#ico-zap"/></svg></span> Секунда</div>
+      <div class="rval" style="font-size:17px" id="r-s">—</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="ic" style="width:13px;height:13px"><svg viewBox="0 0 24 24"><use href="#ico-zap"/></svg></span> Живой счётчик</div>
+    <div style="text-align:center;padding:12px 0">
+      <div style="font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px;font-weight:700">Заработано с открытия страницы</div>
+      <div style="font-family:ui-monospace,monospace;font-size:38px;font-weight:900;color:var(--g);text-shadow:0 0 22px var(--gg);font-variant-numeric:tabular-nums" id="liveCounter">+0.00 ₽</div>
+      <div style="font-size:11px;color:var(--faint);margin-top:6px" id="liveElapsed">за 0 сек</div>
+    </div>
+  </div>
+</div>
+
+<!-- АКТУАЛЬНЫЕ ЦЕНЫ -->
+<div class="page" id="page-prices">
+  <h2 class="pg-title">Цены</h2>
+  <p class="pg-sub">Steam Market — обновляется по запросу</p>
+
+  <div class="card">
+    <div class="card-title"><span class="ic" style="width:13px;height:13px"><svg viewBox="0 0 24 24"><use href="#ico-wallet"/></svg></span> Бюджет</div>
+    <div class="field">
+      <label class="flabel">У меня есть (₽)</label>
+      <input type="number" class="finput" id="mBudget" value="10000" inputmode="numeric">
+      <div class="fhint">считаем сколько каждого товара можешь купить</div>
+    </div>
+    <button class="btn secondary sm" onclick="loadMarket(true)" style="margin-top:8px">
+      <span class="ic" style="width:13px;height:13px"><svg viewBox="0 0 24 24"><use href="#ico-refresh"/></svg></span>
+      Обновить цены
+    </button>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="ic" style="width:13px;height:13px"><svg viewBox="0 0 24 24"><use href="#ico-tag"/></svg></span> TF2 Ключи</div>
+    <div id="mTF2"><div class="loading"><div class="spinner"></div></div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="ic" style="width:13px;height:13px"><svg viewBox="0 0 24 24"><use href="#ico-tag"/></svg></span> Кейсы CS2 (еженедельный дроп)</div>
+    <div id="mCS2"><div class="loading"><div class="spinner"></div></div></div>
+  </div>
+</div>
+
+<!-- АККАУНТЫ -->
+<div class="page" id="page-accs">
+  <h2 class="pg-title">Аккаунты</h2>
+  <p class="pg-sub"><span id="accCount">0</span> в базе</p>
+
+  <div class="chips" id="accChips">
+    <button class="chip active" data-f="all">Все</button>
+    <button class="chip" data-f="Активен">Актив</button>
+    <button class="chip" data-f="Бан">Бан</button>
+    <button class="chip" data-f="VAC">VAC</button>
+    <button class="chip" data-f="Отдыхает">Отдых</button>
+    <button class="chip" data-f="Основа">Основы</button>
+    <button class="chip" data-f="Ферм-акк">Ферм</button>
+  </div>
+
+  <div class="brow" style="margin-bottom:12px">
+    <button class="btn accent sm" onclick="openAccModal()">
+      <span class="ic" style="width:13px;height:13px"><svg viewBox="0 0 24 24"><use href="#ico-plus"/></svg></span> Добавить
+    </button>
+    <button class="btn secondary sm" onclick="togglePwd()" id="pwdBtn">
+      <span class="ic" style="width:13px;height:13px"><svg viewBox="0 0 24 24"><use href="#ico-eye"/></svg></span> Пароли
+    </button>
+  </div>
+  <div id="accList"></div>
+</div>
+
+<!-- ЕЩЁ -->
+<div class="page" id="page-more">
+  <h2 class="pg-title">Ещё</h2>
+  <p class="pg-sub">Масштаб, инструменты, данные</p>
+
+  <!-- МАСШТАБ -->
+  <div class="card">
+    <div class="card-title"><span class="ic" style="width:13px;height:13px"><svg viewBox="0 0 24 24"><use href="#ico-scale"/></svg></span> Масштабирование (компаундинг)</div>
+    <div class="sgrid">
+      <div class="sc c"><div class="slabel">12 нед</div><div class="sval c" id="sc-12">—</div><div class="ssub">акков</div></div>
+      <div class="sc pk"><div class="slabel">24 нед</div><div class="sval pk" id="sc-24">—</div><div class="ssub">акков</div></div>
+      <div class="sc g"><div class="slabel">48 нед</div><div class="sval g" id="sc-48">—</div><div class="ssub">акков</div></div>
+      <div class="sc p"><div class="slabel">Доход/нед (48)</div><div class="sval p" id="sc-inc">—</div></div>
+    </div>
+    <div class="ch-wrap"><canvas id="chartScale"></canvas></div>
+  </div>
+
+  <!-- СЦЕНАРИИ -->
+  <div class="card">
+    <div class="card-title"><span class="ic" style="width:13px;height:13px"><svg viewBox="0 0 24 24"><use href="#ico-chart"/></svg></span> Сценарии по цене дропа</div>
+    <div class="field" style="margin-bottom:10px">
+      <label class="flabel">Недель</label>
+      <input type="number" class="finput" id="scWeeks" value="4" inputmode="numeric">
+    </div>
+    <div class="tscroll">
+      <table><thead><tr><th>Цена</th><th>Нетто/нед</th><th>Прибыль</th></tr></thead><tbody id="scenTb"></tbody></table>
+    </div>
+  </div>
+
+  <!-- РИСК БАНА -->
+  <div class="card">
+    <div class="card-title"><span class="ic" style="width:13px;height:13px"><svg viewBox="0 0 24 24"><use href="#ico-alert"/></svg></span> Риск бана</div>
+    <div class="field">
+      <input type="range" id="banSlider" min="0" max="100" value="10">
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--dim);margin-top:5px">
+        <span>0%</span><span id="banVal" style="color:var(--c);font-weight:800">10%</span><span>100%</span>
+      </div>
+    </div>
+    <div class="sgrid" style="margin:10px 0 0">
+      <div class="sc r"><div class="slabel">Потеряно акков</div><div class="sval r" id="bn-accs">—</div><div class="ssub" id="bn-rub">—</div></div>
+      <div class="sc c"><div class="slabel">Новая окуп.</div><div class="sval c" id="bn-pay">—</div><div class="ssub">недель</div></div>
+    </div>
+  </div>
+
+  <!-- ВЫВОД СРЕДСТВ -->
+  <div class="card">
+    <div class="card-title"><span class="ic" style="width:13px;height:13px"><svg viewBox="0 0 24 24"><use href="#ico-wallet"/></svg></span> Вывод средств</div>
+    <div class="field"><label class="flabel">Сумма на Маркете (₽)</label><input type="number" class="finput" id="wdAmt" value="100000" inputmode="numeric"></div>
+    <div class="tscroll" style="margin-top:10px">
+      <table><thead><tr><th>Способ</th><th>Получишь</th><th>%</th></tr></thead><tbody id="wdTb"></tbody></table>
+    </div>
+  </div>
+
+  <!-- ДАННЫЕ -->
+  <div class="card">
+    <div class="card-title"><span class="ic" style="width:13px;height:13px"><svg viewBox="0 0 24 24"><use href="#ico-db"/></svg></span> Данные</div>
+    <div class="brow">
+      <button class="btn secondary sm" onclick="exportData()"><span class="ic" style="width:13px;height:13px"><svg viewBox="0 0 24 24"><use href="#ico-down"/></svg></span> Экспорт</button>
+      <button class="btn secondary sm" onclick="openImport()"><span class="ic" style="width:13px;height:13px"><svg viewBox="0 0 24 24"><use href="#ico-up"/></svg></span> Импорт</button>
+    </div>
+    <div class="brow"><button class="btn danger sm" onclick="resetAll()"><span class="ic" style="width:13px;height:13px"><svg viewBox="0 0 24 24"><use href="#ico-trash"/></svg></span> Сбросить всё</button></div>
+    <div class="fhint" style="margin-top:8px">Данные хранятся в браузере. Экспорт = JSON в буфер обмена.</div>
+  </div>
+</div>
+
+<!-- ═══════════════ BOTTOM TABS ═══════════════ -->
+<nav class="tabs">
+  <button class="tab active" data-p="dash">
+    <span class="ic tab-ic"><svg viewBox="0 0 24 24"><use href="#ico-home"/></svg></span>
+    <span>Главная</span>
+  </button>
+  <button class="tab" data-p="params">
+    <span class="ic tab-ic"><svg viewBox="0 0 24 24"><use href="#ico-sliders"/></svg></span>
+    <span>Парам.</span>
+  </button>
+  <button class="tab" data-p="journal">
+    <span class="ic tab-ic"><svg viewBox="0 0 24 24"><use href="#ico-book"/></svg></span>
+    <span>Учёт</span>
+  </button>
+  <button class="tab" data-p="rates">
+    <span class="ic tab-ic"><svg viewBox="0 0 24 24"><use href="#ico-clock"/></svg></span>
+    <span>Доход</span>
+  </button>
+  <button class="tab" data-p="prices">
+    <span class="ic tab-ic"><svg viewBox="0 0 24 24"><use href="#ico-tag"/></svg></span>
+    <span>Цены</span>
+  </button>
+  <button class="tab" data-p="accs">
+    <span class="ic tab-ic"><svg viewBox="0 0 24 24"><use href="#ico-users"/></svg></span>
+    <span>Акки</span>
+  </button>
+  <button class="tab" data-p="more">
+    <span class="ic tab-ic"><svg viewBox="0 0 24 24"><use href="#ico-more"/></svg></span>
+    <span>Ещё</span>
+  </button>
+</nav>
+
+<!-- ═══════════════ ACCOUNT MODAL ═══════════════ -->
+<div class="overlay" id="accOverlay">
+  <div class="modal">
+    <div class="modal-hdr">
+      <span id="accModalTitle">Аккаунт</span>
+      <button class="modal-close" onclick="closeAccModal()"><span class="ic" style="width:16px;height:16px"><svg viewBox="0 0 24 24"><use href="#ico-x"/></svg></span></button>
+    </div>
+    <div class="field"><label class="flabel">Логин</label><input type="text" class="finput" id="a-login"></div>
+    <div class="field"><label class="flabel">Пароль</label><input type="text" class="finput" id="a-pwd"></div>
+    <div class="field"><label class="flabel">Почта</label><input type="email" class="finput" id="a-email"></div>
+    <div class="field"><label class="flabel">Пароль почты</label><input type="text" class="finput" id="a-epwd"></div>
+    <div class="field"><label class="flabel">Prime</label><select class="finput" id="a-prime"><option>Да</option><option>Нет</option><option>Истёк</option></select></div>
+    <div class="field"><label class="flabel">Тип</label><select class="finput" id="a-type"><option>Ферм-акк</option><option>Основа</option><option>Транзитка</option></select></div>
+    <div class="field"><label class="flabel">Статус</label><select class="finput" id="a-status"><option>Активен</option><option>Бан</option><option>VAC</option><option>Отдыхает</option><option>Продан</option></select></div>
+    <div class="field"><label class="flabel">Заметки</label><input type="text" class="finput" id="a-notes"></div>
+    <div class="brow">
+      <button class="btn secondary" onclick="closeAccModal()">Отмена</button>
+      <button class="btn accent" onclick="saveAcc()">Сохранить</button>
+    </div>
+    <div class="brow" id="accDelRow" style="display:none">
+      <button class="btn danger" onclick="deleteAcc()"><span class="ic" style="width:13px;height:13px"><svg viewBox="0 0 24 24"><use href="#ico-trash"/></svg></span> Удалить</button>
+    </div>
+  </div>
+</div>
+
+<!-- IMPORT MODAL -->
+<div class="overlay" id="importOverlay">
+  <div class="modal">
+    <div class="modal-hdr"><span>Импорт</span><button class="modal-close" onclick="closeImport()"><span class="ic" style="width:16px;height:16px"><svg viewBox="0 0 24 24"><use href="#ico-x"/></svg></span></button></div>
+    <p style="font-size:12px;color:var(--dim);margin-bottom:10px">Вставь JSON:</p>
+    <textarea id="importData" class="finput" style="min-height:180px;font-size:12px;font-family:ui-monospace,monospace;resize:none"></textarea>
+    <div class="brow"><button class="btn secondary" onclick="closeImport()">Отмена</button><button class="btn accent" onclick="importData()">Импорт</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ═══════════════ SCRIPT ═══════════════ -->
+<script>
+// ─── STATE ───────────────────────────────────────────────────
+const DEF = {
+  params:{accs:100,price:1350,drop:100,sub:1500,other:500,steam:13,keys:25,goal:50000},
+  accs:[],showPwd:false,theme:'cyber',journal:[],ui:{filter:'all'},budget:10000,fxManual:null,currency:'rub'
+};
+let S=JSON.parse(JSON.stringify(DEF));
+let CH={};
+let liveT0=Date.now();
+let usdRub=92;
+const KEY='farmos-v4';
+
+function load(){
+  try{
+    const r=localStorage.getItem(KEY);
+    if(r){
+      const p=JSON.parse(r);
+      S={...DEF,...p};
+      S.params={...DEF.params,...(p.params||{})};
+      S.ui={...DEF.ui,...(p.ui||{})};
+      S.accs=p.accs||[];
+      S.journal=p.journal||[];
+    } else {
+      S.accs=[
+        {id:1,login:'farm_01',pwd:'P@ss!1',email:'f01@mail.ru',epwd:'M1!',prime:'Да',type:'Ферм-акк',status:'Активен',notes:''},
+        {id:2,login:'main',pwd:'Main!22',email:'main@mail.ru',epwd:'MM!',prime:'Да',type:'Основа',status:'Активен',notes:'Основной'}
+      ];
+    }
+  }catch(e){console.error(e)}
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+// ─── HELPERS ─────────────────────────────────────────────────
+function f(n,opts={}){
+  if(!isFinite(n)||isNaN(n))return'—';
+  const{rub=true,dec=0,sh=false,cur='₽'}=opts;
+  if(sh&&Math.abs(n)>=1e6)return(n/1e6).toFixed(1)+'M'+(rub?' '+cur:'');
+  if(sh&&Math.abs(n)>=1e3)return(n/1e3).toFixed(1)+'K'+(rub?' '+cur:'');
+  return n.toLocaleString('ru-RU',{minimumFractionDigits:dec,maximumFractionDigits:dec})+(rub?' '+cur:'');
+}
+function fu(n,opts={}){return'$'+f(n,{...opts,rub:false})}
+
+function toast(msg,ok=true){
+  const t=document.getElementById('toast');
+  const ic=ok?'ico-check':'ico-alert';
+  t.innerHTML=`<span class="ic" style="width:13px;height:13px"><svg viewBox="0 0 24 24"><use href="#${ic}"/></svg></span> ${msg}`;
+  const c=ok?'var(--g)':'var(--r)';
+  t.style.borderColor=c;t.style.color=c;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+
+function getRate(){
+  const m=parseFloat(document.getElementById('fxManual').value);
+  return(isFinite(m)&&m>0)?m:usdRub;
+}
+
+// ─── CALC ─────────────────────────────────────────────────────
+function calcMain(){
+  const p=S.params;
+  const inv=p.accs*p.price;
+  const gw=p.accs*p.drop;
+  const aSteam=gw*(1-p.steam/100);
+  const aKeys=aSteam*(1-p.keys/100);
+  const wexp=(p.sub+p.other)/4.33;
+  const net=aKeys-wexp;
+  const monthly=net*4.33;
+  const yearly=net*52;
+  const payback=net>0?inv/net:Infinity;
+  const roi=inv>0?(yearly/inv)*100:0;
+  return{inv,gw,aSteam,aKeys,wexp,net,monthly,yearly,payback,roi};
+}
+
+// ─── COMPOUND (правильный — с накоплением баланса) ─────────────
+function calcScale(){
+  const p=S.params;
+  const wexp=(p.sub+p.other)/4.33;
+  const data=[];
+  let accs=p.accs;
+  let balance=0; // накопленный баланс остатков
+
+  for(let w=1;w<=48;w++){
+    const gross=accs*p.drop;
+    const net=gross*(1-p.steam/100)*(1-p.keys/100)-wexp;
+    balance+=net; // накапливаем
+    const bought=balance>=p.price?Math.floor(balance/p.price):0;
+    const spent=bought*p.price;
+    balance-=spent; // вычитаем потраченное
+    const newAccs=accs+bought;
+    data.push({w,accs,net,balance:balance+spent,bought,total:newAccs,balAfter:balance});
+    accs=newAccs;
+  }
+  return data;
+}
+
+// ─── RENDER: DASHBOARD ───────────────────────────────────────
+function renderDash(){
+  const r=calcMain();
+  document.getElementById('d-inv').textContent=fv(r.inv,{sh:true});
+  document.getElementById('d-week').textContent=fv(r.net,{sh:true});
+  document.getElementById('d-month').textContent=fv(r.monthly,{sh:true})+'/мес';
+  document.getElementById('d-payback').textContent=isFinite(r.payback)?r.payback.toFixed(1):'∞';
+  document.getElementById('d-roi').textContent=r.roi.toFixed(0)+'%';
+  document.getElementById('d-yearly').textContent=fv(r.yearly,{sh:true})+'/год';
+
+  const goal=S.params.goal||0;
+  const prog=goal>0?Math.min(100,(r.monthly/goal)*100):0;
+  document.getElementById('d-prog').textContent=prog.toFixed(0)+'%';
+  document.getElementById('d-prog-sub').textContent=fv(r.monthly,{sh:true})+' / '+fv(goal,{sh:true});
+  document.getElementById('d-prog-fill').style.width=prog+'%';
+
+  renderMainChart(r);
+}
+
+function renderMainChart(r){
+  killChart('main');
+  const ctx=document.getElementById('chartMain');
+  if(!ctx)return;
+  const p=S.params;
+  const labels=[],inv=[],earn=[];
+  for(let w=1;w<=48;w++){
+    labels.push('W'+w);
+    inv.push(r.inv+(p.sub+p.other)*(w/4.33));
+    earn.push(r.aKeys*w);
+  }
+  CH.main=new Chart(ctx,{
+    type:'line',
+    data:{labels,datasets:[
+      {label:'Вложения',data:inv,borderColor:css('--pink'),backgroundColor:css('--pink')+'20',fill:true,tension:.3,borderWidth:2,pointRadius:0},
+      {label:'Заработок',data:earn,borderColor:css('--c'),backgroundColor:css('--c')+'20',fill:true,tension:.3,borderWidth:2,pointRadius:0}
+    ]},
+    options:chOpts()
+  });
+}
+
+// ─── RENDER: RATES ────────────────────────────────────────────
+function renderRates(){
+  const r=calcMain();
+  const sec=r.yearly/(365.25*24*3600);
+  document.getElementById('r-y').textContent=fv(r.yearly,{sh:true});
+  document.getElementById('r-mo').textContent=fv(r.monthly,{sh:true});
+  document.getElementById('r-w').textContent=fv(r.net,{sh:true});
+  document.getElementById('r-d').textContent=fv(r.yearly/365.25,{sh:true});
+  document.getElementById('r-h').textContent=fv(r.yearly/(365.25*24),{sh:true});
+  document.getElementById('r-m').textContent=fv(r.yearly/(365.25*24*60),{sh:true});
+  document.getElementById('r-s').textContent=fv(sec,{dec:4});
+}
+
+function updateLive(){
+  const r=calcMain();
+  const secRate=r.yearly/(365.25*24*3600);
+  const elapsed=(Date.now()-liveT0)/1000;
+  const earned=secRate*elapsed;
+  const el=document.getElementById('liveCounter');
+  const el2=document.getElementById('liveElapsed');
+  if(el)el.textContent='+'+fv(earned,{dec:2});
+  if(el2){
+    let s=Math.floor(elapsed);
+    if(s<60)el2.textContent=`за ${s} сек`;
+    else if(s<3600)el2.textContent=`за ${Math.floor(s/60)} мин ${s%60} сек`;
+    else el2.textContent=`за ${Math.floor(s/3600)} ч ${Math.floor((s%3600)/60)} мин`;
+  }
+}
+
+// ─── RENDER: JOURNAL ─────────────────────────────────────────
+function renderJournal(){
+  const list=document.getElementById('journalList');
+  if(!S.journal.length){
+    list.innerHTML='<div class="empty"><span class="ic" style="width:40px;height:40px;opacity:.3"><svg viewBox="0 0 24 24"><use href="#ico-book"/></svg></span><p style="margin-top:10px">Пока пусто. Добавь первую неделю.</p></div>';
+  } else {
+    const sorted=[...S.journal].sort((a,b)=>b.ts-a.ts);
+    list.innerHTML=sorted.map(e=>{
+      const total=(e.accs||0)*(e.drop||0);
+      const weekNum=S.journal.length-sorted.indexOf(e);
+      const dt=new Date(e.ts).toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'});
+      return `<div class="wentry">
+        <div class="winfo">
+          <div class="wtitle"><span class="wnum">W${weekNum}</span><span>${dt}</span></div>
+          <div class="wmeta">${e.accs} акк × $${(e.drop||0).toFixed(2)}${e.note?' · '+e.note:''}</div>
+        </div>
+        <div class="wamt">${fu(total,{dec:2})}</div>
+        <button class="wdel" onclick="delJournal(${e.id})"><span class="ic" style="width:14px;height:14px"><svg viewBox="0 0 24 24"><use href="#ico-trash"/></svg></span></button>
+      </div>`;
+    }).join('');
+  }
+
+  // Totals
+  const rate=getRate();
+  const totalUSD=S.journal.reduce((s,e)=>s+(e.accs||0)*(e.drop||0),0);
+  const invUSD=(S.params.accs*S.params.price)/rate;
+  const remain=Math.max(0,invUSD-totalUSD);
+  const prog=invUSD>0?Math.min(100,(totalUSD/invUSD)*100):0;
+
+  document.getElementById('j-total').textContent=fu(totalUSD,{dec:2});
+  document.getElementById('j-sub').textContent=`Вложено ${fu(invUSD,{dec:0})} · До окупа ${fu(remain,{dec:0})}`;
+  document.getElementById('j-fill').style.width=prog+'%';
+
+  // Stats
+  const weeks=S.journal.length;
+  const totals=S.journal.map(e=>(e.accs||0)*(e.drop||0));
+  const best=weeks?Math.max(...totals):0;
+  const avg=weeks?totals.reduce((a,b)=>a+b,0)/weeks:0;
+  document.getElementById('j-weeks').textContent=weeks;
+  document.getElementById('j-best').textContent=fu(best,{dec:2});
+  document.getElementById('j-avg').textContent=fu(avg,{dec:2});
+  document.getElementById('j-okup').textContent=invUSD>0?(prog.toFixed(1)+'%'):'—';
+}
+
+function addJournalEntry(){
+  const accs=parseFloat(document.getElementById('j-accs').value);
+  const drop=parseFloat(document.getElementById('j-drop').value);
+  const note=document.getElementById('j-note').value.trim();
+  if(!isFinite(accs)||!isFinite(drop)){toast('Заполни поля',false);return}
+  S.journal.push({id:Date.now(),accs,drop,note,ts:Date.now()});
+  document.getElementById('j-accs').value='';
+  document.getElementById('j-drop').value='';
+  document.getElementById('j-note').value='';
+  save();renderJournal();renderDash();toast('Запись добавлена');
+}
+
+function delJournal(id){
+  if(!confirm('Удалить запись?'))return;
+  S.journal=S.journal.filter(e=>e.id!==id);
+  save();renderJournal();
+}
+
+// ─── RENDER: SCALE ────────────────────────────────────────────
+function renderScale(){
+  const data=calcScale();
+  document.getElementById('sc-12').textContent=data[11].total;
+  document.getElementById('sc-24').textContent=data[23].total;
+  document.getElementById('sc-48').textContent=data[47].total;
+  document.getElementById('sc-inc').textContent=f(data[47].net,{sh:true});
+
+  killChart('scale');
+  const ctx=document.getElementById('chartScale');
+  if(!ctx)return;
+  CH.scale=new Chart(ctx,{
+    type:'line',
+    data:{
+      labels:data.map(d=>'W'+d.w),
+      datasets:[
+        {label:'Аккаунтов',data:data.map(d=>d.total),borderColor:css('--p'),backgroundColor:css('--p')+'30',fill:true,tension:.3,borderWidth:2,pointRadius:0},
+        {label:'Баланс остатка',data:data.map(d=>d.balAfter),borderColor:css('--g'),backgroundColor:css('--g')+'15',fill:false,tension:.3,borderWidth:1.5,pointRadius:0,yAxisID:'y2'}
+      ]
+    },
+    options:{
+      ...chOpts(),
+      scales:{
+        x:{ticks:{color:css('--dim'),font:{size:9}},grid:{color:css('--border')}},
+        y:{ticks:{color:css('--dim'),font:{size:9},callback:v=>f(v,{sh:true,rub:false})},grid:{color:css('--border')}},
+        y2:{position:'right',ticks:{color:css('--g'),font:{size:9},callback:v=>f(v,{sh:true,rub:false})},grid:{display:false}}
+      }
+    }
+  });
+}
+
+// ─── RENDER: SCENARIOS ────────────────────────────────────────
+function renderScenarios(){
+  const p=S.params;
+  const weeks=parseInt(document.getElementById('scWeeks').value)||4;
+  const wexp=(p.sub+p.other)/4.33;
+  const prices=[25,50,75,100,125,150,200,300,500];
+  document.getElementById('scenTb').innerHTML=prices.map(pr=>{
+    const net=pr*p.accs*(1-p.steam/100)*(1-p.keys/100);
+    const profit=net*weeks-wexp*weeks;
+    return`<tr><td>${pr} ₽</td><td class="c">${f(net,{sh:true})}</td><td class="${profit>=0?'g':'r'}">${f(profit,{sh:true})}</td></tr>`;
+  }).join('');
+}
+
+// ─── RENDER: MORE ─────────────────────────────────────────────
+function renderMore(){
+  renderScale();
+  renderScenarios();
+  renderBan();
+  renderWithdraw();
+}
+
+function renderBan(){
+  const p=S.params;
+  const r=calcMain();
+  const pct=parseFloat(document.getElementById('banSlider').value);
+  const banned=Math.round(p.accs*pct/100);
+  const lostRub=banned*p.price;
+  const rem=p.accs-banned;
+  const wexp=(p.sub+p.other)/4.33;
+  const newNet=rem*p.drop*(1-p.steam/100)*(1-p.keys/100)-wexp;
+  const np=newNet>0?r.inv/newNet:Infinity;
+  document.getElementById('bn-accs').textContent=banned;
+  document.getElementById('bn-rub').textContent=f(lostRub,{sh:true});
+  document.getElementById('bn-pay').textContent=isFinite(np)?np.toFixed(1):'∞';
+}
+
+function renderWithdraw(){
+  const p=S.params;
+  const amt=parseFloat(document.getElementById('wdAmt').value)||0;
+  const methods=[
+    {n:'Ключи (ваш %)',s:13,f:p.keys},
+    {n:'Кошелёк Steam',s:13,f:0},
+    {n:'LisSkins',s:13,f:8},
+    {n:'TM Маркет',s:13,f:5},
+    {n:'Skinport',s:13,f:12},
+    {n:'Гифты',s:0,f:5},
+    {n:'P2P',s:13,f:3}
+  ];
+  document.getElementById('wdTb').innerHTML=methods.map(m=>{
+    const got=amt*(1-m.s/100)*(1-m.f/100);
+    return`<tr><td>${m.n}</td><td class="g">${f(got,{sh:true})}</td><td>${((got/amt)*100).toFixed(0)}%</td></tr>`;
+  }).join('');
+}
+
+// ─── RENDER: ACCOUNTS ─────────────────────────────────────────
+function renderAccs(){
+  const el=document.getElementById('accList');
+  const fil=S.ui.filter;
+  const list=fil==='all'?S.accs:S.accs.filter(a=>a.status===fil||a.type===fil);
+  document.getElementById('accCount').textContent=S.accs.length;
+  if(!list.length){
+    el.innerHTML='<div class="empty"><span class="ic" style="width:40px;height:40px;opacity:.3"><svg viewBox="0 0 24 24"><use href="#ico-users"/></svg></span><p style="margin-top:10px">Пусто</p></div>';
+    return;
+  }
+  el.innerHTML=list.map(a=>{
+    const sc=a.status==='Активен'?'sa':(a.status==='Бан'||a.status==='VAC')?'sb':'sr';
+    const pwd=S.showPwd?a.pwd:'•'.repeat(Math.min(a.pwd?.length||8,12));
+    const epwd=S.showPwd?a.epwd:'•'.repeat(Math.min(a.epwd?.length||8,12));
+    return`<div class="acard">
+      <div class="ahead">
+        <span class="alogin">${a.login||'—'}</span>
+        <span class="astatus ${sc}">${a.status}</span>
+      </div>
+      <div class="ainfo">
+        <div class="ai"><div class="ailabel">Пароль</div><div class="aival ${S.showPwd?'':'masked'}">${pwd}</div></div>
+        <div class="ai"><div class="ailabel">Тип</div><div class="aival">${a.type}</div></div>
+        <div class="ai"><div class="ailabel">Почта</div><div class="aival" style="font-size:10px">${a.email||'—'}</div></div>
+        <div class="ai"><div class="ailabel">Prime</div><div class="aival">${a.prime}</div></div>
+        <div class="ai" style="grid-column:span 2"><div class="ailabel">Пароль почты</div><div class="aival ${S.showPwd?'':'masked'}">${epwd}</div></div>
+        ${a.notes?`<div class="ai" style="grid-column:span 2"><div class="ailabel">Заметки</div><div class="aival" style="font-family:inherit">${a.notes}</div></div>`:''}
+      </div>
+      <div class="aacts">
+        <button class="aact" onclick="editAcc(${a.id})"><span class="ic" style="width:12px;height:12px"><svg viewBox="0 0 24 24"><use href="#ico-edit"/></svg></span> Изм.</button>
+        <button class="aact" onclick="copyAcc(${a.id})"><span class="ic" style="width:12px;height:12px"><svg viewBox="0 0 24 24"><use href="#ico-copy"/></svg></span> Копи</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ─── MARKET ──────────────────────────────────────────────────
+const TF2_ITEMS=[
+  {name:'Mann Co. Supply Crate Key',appid:440,hash:'Mann Co. Supply Crate Key',
+   img:'https://community.cloudflare.steamstatic.com/economy/image/-9a81dlWLwJ2UUGcVs_nsVtzdOEdtWwKGZZLQHTxDZ7I56KU0Zwwo4NUX4oFJZEHLbXH5ApeO4YmlhxYQknCRvCo04DEVlxkKgpot7C1LFBQ3_bGcTh5z9_nq4GEqOf7IJjcoXlV6cNiiLyRr4yl3Q22-kE-Z27xItKQdw8/200x200',
+   fallback:220},
+];
+const CS2_ITEMS=[
+  {name:'Gallery Case',appid:730,hash:'Gallery Case',fallback:18,
+   img:'https://community.cloudflare.steamstatic.com/economy/image/-9a81dlWLwJ2UUGcVs_nsVtzdOEdtWwKGZZLQHTxDZ7I56KU0Zwwo4NUX4oFJZEHLbXH5ApeO4YmlhxYQknCRvCo04DEVlxkKgpoo6m1FBRp3_bGcjhQ09-vmZKPk77rh5PhxWQtPqEnh2v4-NjMipM/200x200'},
+  {name:'Fever Case',appid:730,hash:'Fever Case',fallback:22,
+   img:'https://community.cloudflare.steamstatic.com/economy/image/-9a81dlWLwJ2UUGcVs_nsVtzdOEdtWwKGZZLQHTxDZ7I56KU0Zwwo4NUX4oFJZEHLbXH5ApeO4YmlhxYQknCRvCo04DEVlxkKgpoo6m1FBRp3_bGcjhQ09-vmZKPmtjnI7DXQW1u7J8g0j2Z8d2t31XkqktkZ2r7LdecJg/200x200'},
+  {name:'Kilowatt Case',appid:730,hash:'Kilowatt Case',fallback:35,
+   img:'https://community.cloudflare.steamstatic.com/economy/image/-9a81dlWLwJ2UUGcVs_nsVtzdOEdtWwKGZZLQHTxDZ7I56KU0Zwwo4NUX4oFJZEHLbXH5ApeO4YmlhxYQknCRvCo04DEVlxkKgpoo6m1FBRp3_bGcjhQ09-vmZKPk9_4YqrGgGlSupUoj-jA54iltBjkqkZkZm-ndY-RJg45Jg/200x200'},
+  {name:'Recoil Case',appid:730,hash:'Recoil Case',fallback:25,
+   img:'https://community.cloudflare.steamstatic.com/economy/image/-9a81dlWLwJ2UUGcVs_nsVtzdOEdtWwKGZZLQHTxDZ7I56KU0Zwwo4NUX4oFJZEHLbXH5ApeO4YmlhxYQknCRvCo04DEVlxkKgpoo6m1FBRp3_bGcjhQ09-vmZKPk9_4YqrGgGlWupUoj-jA5Yq3hVHsqkBoNWqhd4-SJg45Jg/200x200'},
+  {name:'Dreams & Nightmares Case',appid:730,hash:'Dreams %26 Nightmares Case',fallback:40,
+   img:'https://community.cloudflare.steamstatic.com/economy/image/-9a81dlWLwJ2UUGcVs_nsVtzdOEdtWwKGZZLQHTxDZ7I56KU0Zwwo4NUX4oFJZEHLbXH5ApeO4YmlhxYQknCRvCo04DEVlxkKgpoo6m1FBRp3_bGcjhQ09-vmZKPk9_4YqrGgGlW5pUoj-jA5I6kh1ewrkZlZ2-nIoCQJg45Jg/200x200'},
+];
+
+// Несколько CORS-прокси для надёжности
+const PROXIES=[
+  (u)=>`https://corsproxy.io/?${encodeURIComponent(u)}`,
+  (u)=>`https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
+  (u)=>`https://proxy.cors.sh/${u}`,
+];
+
+async function fetchPrice(appid,hash){
+  const steamUrl=`https://steamcommunity.com/market/priceoverview/?appid=${appid}&currency=5&market_hash_name=${encodeURIComponent(hash)}`;
+  for(const makeUrl of PROXIES){
+    try{
+      const url=makeUrl(steamUrl);
+      const r=await fetch(url,{signal:AbortSignal.timeout(7000),headers:{'x-requested-with':'XMLHttpRequest'}});
+      if(!r.ok)continue;
+      const text=await r.text();
+      // allorigins может вернуть JSON с contents
+      let data;
+      try{data=JSON.parse(text)}catch{continue}
+      // allorigins wraps: {contents:"..."}
+      if(data.contents){try{data=JSON.parse(data.contents)}catch{continue}}
+      if(data.success&&data.lowest_price){
+        const raw=data.lowest_price;
+        // Цена может быть "220,00 pуб." или "2.20"
+        const clean=raw.replace(/[^\d.,]/g,'').replace(',','.');
+        const n=parseFloat(clean);
+        if(isFinite(n)&&n>0)return n;
+      }
+    }catch{}
+  }
+  return null;
+}
+
+function fmtPrice(rub){
+  if(rub==null)return'—';
+  if(S.currency==='usd'){
+    const rate=getRate();
+    return '$'+(rub/rate).toFixed(2);
+  }
+  return f(rub,{dec:2});
+}
+
+function mItemHtml(item,price,budget){
+  const displayHash=item.hash.replace(/ /g,'%20');
+  const url=`https://steamcommunity.com/market/listings/${item.appid}/${displayHash}`;
+  // Если живая цена не получилась — используем fallback
+  const priceRub=price??item.fallback;
+  const qty=priceRub&&priceRub>0?Math.floor(budget/priceRub):'—';
+  const priceStr=fmtPrice(priceRub);
+  const isFallback=price==null&&item.fallback;
+  return`<a href="${url}" target="_blank" rel="noopener" class="mitem">
+    <div class="mimg" style="background-image:url('${item.img}')"></div>
+    <div class="minfo">
+      <div class="mname">${item.name}${isFallback?'<span style="font-size:9px;color:var(--faint);font-weight:600;display:block">прим. цена</span>':''}</div>
+      <div class="mprow">
+        <div class="mprice">${priceStr}</div>
+        <div class="mqty-wrap">Купить на бюджет:<span class="mqty">${qty} шт</span></div>
+      </div>
+    </div>
+    <span class="ic" style="width:14px;height:14px;color:var(--faint);margin-left:4px;flex-shrink:0"><svg viewBox="0 0 24 24"><use href="#ico-external"/></svg></span>
+  </a>`;
+}
+
+async function loadMarket(manual=false){
+  const budget=parseFloat(document.getElementById('mBudget').value)||0;
+  const tf2El=document.getElementById('mTF2');
+  const cs2El=document.getElementById('mCS2');
+  tf2El.innerHTML='<div class="loading"><div class="spinner"></div></div>';
+  cs2El.innerHTML='<div class="loading"><div class="spinner"></div></div>';
+
+  const [tf2,cs2]=await Promise.all([
+    Promise.all(TF2_ITEMS.map(async i=>({i,p:await fetchPrice(i.appid,i.hash)}))),
+    Promise.all(CS2_ITEMS.map(async i=>({i,p:await fetchPrice(i.appid,i.hash)})))
+  ]);
+
+  tf2El.innerHTML=tf2.map(r=>mItemHtml(r.i,r.p,budget)).join('');
+  cs2El.innerHTML=cs2.map(r=>mItemHtml(r.i,r.p,budget)).join('');
+
+  const anyLive=[...tf2,...cs2].some(r=>r.p!==null);
+  if(!anyLive&&manual){
+    toast('Steam API недоступен — показаны приблизительные цены',false);
+  }
+}
+
+// ─── TIMER ────────────────────────────────────────────────────
+function updateTimer(){
+  const now=new Date();
+  const next=new Date(now);
+  next.setUTCHours(3,0,0,0);
+  const dow=(3-now.getUTCDay()+7)%7;
+  if(dow===0&&now.getUTCHours()>=3)next.setUTCDate(now.getUTCDate()+7);
+  else next.setUTCDate(now.getUTCDate()+dow);
+  const diff=next-now;
+  const d=Math.floor(diff/86400000);
+  const h=Math.floor((diff%86400000)/3600000);
+  const m=Math.floor((diff%3600000)/60000);
+  const s=Math.floor((diff%60000)/1000);
+  document.getElementById('timerBanner').textContent=`${d}д ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+// ─── CURRENCY TOGGLE ──────────────────────────────────────────
+function setCurrency(cur){
+  S.currency=cur;save();
+  document.getElementById('curRub').style.background=cur==='rub'?'var(--c)':'var(--card)';
+  document.getElementById('curRub').style.color=cur==='rub'?'#000':'var(--dim)';
+  document.getElementById('curUsd').style.background=cur==='usd'?'var(--c)':'var(--card)';
+  document.getElementById('curUsd').style.color=cur==='usd'?'#000':'var(--dim)';
+  renderAll();
+}
+
+// Форматирование с учётом валюты
+function fv(rub,opts={}){
+  if(!isFinite(rub)||isNaN(rub))return'—';
+  if(S.currency==='usd'){
+    const rate=getRate();
+    const usd=rub/rate;
+    const{sh=false,dec=2}=opts;
+    if(sh&&Math.abs(usd)>=1000)return'$'+(usd/1000).toFixed(1)+'K';
+    return'$'+usd.toFixed(dec);
+  }
+  return f(rub,opts);
+}
+
+// ─── CURRENCY ─────────────────────────────────────────────────
+async function loadFX(){
+  const el=document.getElementById('fxRates');
+  document.getElementById('fxAutoVal').textContent='…';
+
+  const APIs=[
+    async()=>{
+      const r=await fetch('https://open.er-api.com/v6/latest/USD',{signal:AbortSignal.timeout(6000)});
+      const d=await r.json();
+      if(!d?.rates?.RUB)throw new Error();
+      return d.rates;
+    },
+    async()=>{
+      const r=await fetch('https://api.exchangerate-api.com/v4/latest/USD',{signal:AbortSignal.timeout(6000)});
+      const d=await r.json();
+      if(!d?.rates?.RUB)throw new Error();
+      return d.rates;
+    },
+    async()=>{
+      const r=await fetch('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json',{signal:AbortSignal.timeout(6000)});
+      const d=await r.json();
+      if(!d?.usd?.rub)throw new Error();
+      return{RUB:d.usd.rub,EUR:d.usd.eur?1/d.usd.eur:undefined,CNY:d.usd.cny?1/d.usd.cny:undefined};
+    }
+  ];
+
+  let rates=null;
+  for(const api of APIs){
+    try{rates=await api();break}catch{}
+  }
+
+  if(rates&&rates.RUB){
+    usdRub=rates.RUB;
+    document.getElementById('fxAutoVal').textContent=usdRub.toFixed(2)+' ₽';
+    const eurRub=rates.EUR?usdRub/rates.EUR:null;
+    const cnyRub=rates.CNY?usdRub/rates.CNY:null;
+    el.innerHTML=`
+      <div class="fx-row"><span class="fx-name">USD → RUB</span><span class="fx-val">${usdRub.toFixed(2)} ₽</span></div>
+      ${eurRub?`<div class="fx-row"><span class="fx-name">EUR → RUB</span><span class="fx-val">${eurRub.toFixed(2)} ₽</span></div>`:''}
+      ${cnyRub?`<div class="fx-row"><span class="fx-name">CNY → RUB</span><span class="fx-val">${cnyRub.toFixed(2)} ₽</span></div>`:''}
+      <div style="font-size:10px;color:var(--faint);margin-top:5px;text-align:right">Обновлено ${new Date().toLocaleTimeString('ru-RU')}</div>`;
+    renderJournal();
+  }else{
+    document.getElementById('fxAutoVal').textContent='недоступно';
+    el.innerHTML=`<div class="fx-row" style="color:var(--faint)">⚠ Автокурс недоступен — задай вручную в настройках</div>`;
+  }
+}
+
+// ─── THEME ────────────────────────────────────────────────────
+function setTheme(t){
+  S.theme=t;
+  document.documentElement.setAttribute('data-theme',t);
+  document.querySelectorAll('.theme-btn').forEach(b=>b.classList.toggle('active',b.dataset.t===t));
+  save();
+  setTimeout(renderAll,100);
+}
+
+function toggleSettings(){
+  const p=document.getElementById('settingsPanel');
+  const b=document.getElementById('settingsBtn');
+  const open=p.classList.toggle('open');
+  b.classList.toggle('active',open);
+}
+
+// close settings on outside click
+document.addEventListener('click',e=>{
+  const p=document.getElementById('settingsPanel');
+  const b=document.getElementById('settingsBtn');
+  if(!p.contains(e.target)&&!b.contains(e.target))p.classList.remove('open'),b.classList.remove('active');
+},{capture:true,passive:true});
+
+// ─── CHART HELPERS ────────────────────────────────────────────
+function chOpts(){
+  return{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{
+      legend:{labels:{color:css('--dim'),font:{size:10,weight:'600'}}},
+      tooltip:{backgroundColor:css('--bg3'),titleColor:css('--c'),bodyColor:css('--text'),borderColor:css('--c'),borderWidth:1,padding:9,cornerRadius:8}
+    },
+    scales:{
+      x:{ticks:{color:css('--dim'),font:{size:9}},grid:{color:css('--border')}},
+      y:{ticks:{color:css('--dim'),font:{size:9},callback:v=>f(v,{sh:true,rub:false})},grid:{color:css('--border')}}
+    }
+  };
+}
+function killChart(id){if(CH[id]){try{CH[id].destroy()}catch{}delete CH[id]}}
+
+// ─── INPUTS ──────────────────────────────────────────────────
+const PARAM_FIELDS=[
+  {id:'p-accs',key:'accs'},{id:'p-price',key:'price'},{id:'p-drop',key:'drop'},
+  {id:'p-sub',key:'sub'},{id:'p-other',key:'other'},
+  {id:'p-steam',key:'steam'},{id:'p-keys',key:'keys'},{id:'p-goal',key:'goal'}
+];
+
+function initInputs(){
+  PARAM_FIELDS.forEach(({id,key})=>{
+    const el=document.getElementById(id);
+    if(!el)return;
+    el.value=S.params[key];
+    const h=()=>{
+      const v=parseFloat(el.value);
+      S.params[key]=isFinite(v)&&!isNaN(v)?v:0;
+      save();renderAll();
+    };
+    el.addEventListener('input',h);
+    el.addEventListener('change',h);
+  });
+
+  // Manual FX
+  const fxEl=document.getElementById('fxManual');
+  if(S.fxManual)fxEl.value=S.fxManual;
+  fxEl.addEventListener('input',()=>{
+    S.fxManual=parseFloat(fxEl.value)||null;
+    save();renderJournal();
+  });
+
+  // Scenarios weeks
+  document.getElementById('scWeeks').addEventListener('input',renderScenarios);
+
+  // Ban slider
+  document.getElementById('banSlider').addEventListener('input',()=>{
+    document.getElementById('banVal').textContent=document.getElementById('banSlider').value+'%';
+    renderBan();
+  });
+
+  // Withdraw amount
+  document.getElementById('wdAmt').addEventListener('input',renderWithdraw);
+
+  // Budget
+  document.getElementById('mBudget').addEventListener('input',()=>{
+    S.budget=parseFloat(document.getElementById('mBudget').value)||0;
+    save();
+  });
+  document.getElementById('mBudget').value=S.budget||10000;
+}
+
+// ─── TABS ────────────────────────────────────────────────────
+document.querySelectorAll('.tab').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const page=btn.dataset.p;
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('page-'+page).classList.add('active');
+    setTimeout(()=>{
+      if(page==='dash')renderDash();
+      if(page==='rates')renderRates();
+      if(page==='more')renderMore();
+      if(page==='prices'&&!window._mktLoaded){loadMarket();window._mktLoaded=true}
+    },50);
+  });
+});
+
+// Chips
+document.querySelectorAll('#accChips .chip').forEach(c=>{
+  c.addEventListener('click',()=>{
+    document.querySelectorAll('#accChips .chip').forEach(x=>x.classList.remove('active'));
+    c.classList.add('active');
+    S.ui.filter=c.dataset.f;
+    renderAccs();
+  });
+});
+
+// ─── ACCOUNT MODAL ────────────────────────────────────────────
+let editId=null;
+
+function openAccModal(id=null){
+  editId=id;
+  const m=document.getElementById('accOverlay');
+  const t=document.getElementById('accModalTitle');
+  const d=document.getElementById('accDelRow');
+  if(id!==null){
+    const a=S.accs.find(x=>x.id===id);
+    if(!a)return;
+    t.textContent='Изменить';
+    document.getElementById('a-login').value=a.login||'';
+    document.getElementById('a-pwd').value=a.pwd||'';
+    document.getElementById('a-email').value=a.email||'';
+    document.getElementById('a-epwd').value=a.epwd||'';
+    document.getElementById('a-prime').value=a.prime||'Да';
+    document.getElementById('a-type').value=a.type||'Ферм-акк';
+    document.getElementById('a-status').value=a.status||'Активен';
+    document.getElementById('a-notes').value=a.notes||'';
+    d.style.display='flex';
+  }else{
+    t.textContent='Новый';
+    ['a-login','a-pwd','a-email','a-epwd','a-notes'].forEach(i=>document.getElementById(i).value='');
+    document.getElementById('a-prime').value='Да';
+    document.getElementById('a-type').value='Ферм-акк';
+    document.getElementById('a-status').value='Активен';
+    d.style.display='none';
+  }
+  m.classList.add('open');
+}
+
+function closeAccModal(){document.getElementById('accOverlay').classList.remove('open')}
+function editAcc(id){openAccModal(id)}
+
+function saveAcc(){
+  const a={
+    login:document.getElementById('a-login').value.trim(),
+    pwd:document.getElementById('a-pwd').value,
+    email:document.getElementById('a-email').value.trim(),
+    epwd:document.getElementById('a-epwd').value,
+    prime:document.getElementById('a-prime').value,
+    type:document.getElementById('a-type').value,
+    status:document.getElementById('a-status').value,
+    notes:document.getElementById('a-notes').value.trim()
+  };
+  if(!a.login){toast('Укажи логин',false);return}
+  if(editId!==null){
+    const i=S.accs.findIndex(x=>x.id===editId);
+    S.accs[i]={...S.accs[i],...a};
+  }else{
+    S.accs.push({id:Date.now(),...a});
+  }
+  save();renderAccs();closeAccModal();toast('Сохранено');
+}
+
+function deleteAcc(){
+  if(!confirm('Удалить?'))return;
+  S.accs=S.accs.filter(x=>x.id!==editId);
+  save();renderAccs();closeAccModal();toast('Удалено');
+}
+
+function copyAcc(id){
+  const a=S.accs.find(x=>x.id===id);
+  if(!a)return;
+  navigator.clipboard?.writeText(`${a.login}:${a.pwd}\n${a.email}:${a.epwd}`)
+    .then(()=>toast('Скопировано'))
+    .catch(()=>toast('Не удалось',false));
+}
+
+function togglePwd(){
+  S.showPwd=!S.showPwd;save();
+  const b=document.getElementById('pwdBtn');
+  b.innerHTML=`<span class="ic" style="width:13px;height:13px"><svg viewBox="0 0 24 24"><use href="#${S.showPwd?'ico-eye-off':'ico-eye'}"/></svg></span> ${S.showPwd?'Скрыть':'Пароли'}`;
+  renderAccs();
+}
+
+// ─── IMPORT/EXPORT ────────────────────────────────────────────
+function exportData(){
+  const j=JSON.stringify(S,null,2);
+  navigator.clipboard?.writeText(j).then(()=>toast('Скопировано')).catch(()=>{
+    const t=document.createElement('textarea');
+    t.value=j;document.body.appendChild(t);t.select();
+    try{document.execCommand('copy');toast('Скопировано')}catch{alert(j)}
+    document.body.removeChild(t);
+  });
+}
+function openImport(){document.getElementById('importData').value='';document.getElementById('importOverlay').classList.add('open')}
+function closeImport(){document.getElementById('importOverlay').classList.remove('open')}
+function importData(){
+  try{
+    const d=JSON.parse(document.getElementById('importData').value);
+    S={...DEF,...d};S.params={...DEF.params,...(d.params||{})};
+    save();setTheme(S.theme||'cyber');initInputs();renderAll();closeImport();toast('Импорт ок');
+  }catch{toast('Ошибка JSON',false)}
+}
+function resetAll(){
+  if(!confirm('Сбросить ВСЁ?'))return;
+  localStorage.removeItem(KEY);
+  S=JSON.parse(JSON.stringify(DEF));S.accs=[];
+  setTheme('cyber');initInputs();renderAll();toast('Сброшено');
+}
+
+// ─── RENDER ALL ──────────────────────────────────────────────
+function renderAll(){
+  renderDash();
+  renderRates();
+  renderJournal();
+  renderAccs();
+  // More only if visible
+  const mPage=document.getElementById('page-more');
+  if(mPage.classList.contains('active'))renderMore();
+}
+
+// ─── BOOT ────────────────────────────────────────────────────
+function boot(){
+  try{
+    load();
+    document.documentElement.setAttribute('data-theme',S.theme||'cyber');
+    document.querySelectorAll('.theme-btn').forEach(b=>b.classList.toggle('active',b.dataset.t===(S.theme||'cyber')));
+    initInputs();
+    setCurrency(S.currency||'rub');
+    renderAll();
+    updateTimer();
+    setInterval(updateTimer,1000);
+    setInterval(updateLive,1000);
+    loadFX();
+    setInterval(loadFX,600000);
+    setTimeout(()=>{
+      if(document.getElementById('page-prices').classList.contains('active')){
+        loadMarket();window._mktLoaded=true;
+      }
+    },200);
+  }catch(e){
+    console.error('Boot error',e);
+  }
+}
+
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);
+else boot();
+
+window.addEventListener('resize',()=>{
+  clearTimeout(window._rt);
+  window._rt=setTimeout(()=>{renderDash();if(document.getElementById('page-more').classList.contains('active'))renderMore()},200);
+});
+</script>
+</body>
+</html>
